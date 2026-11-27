@@ -1,103 +1,139 @@
 # Content checklist: Spray Tan By Jenna
 
-Everything the site still needs from Jenna. Nothing on the site was made up. Anything she hasn't supplied yet is left off the site until it arrives, instead of showing a placeholder.
+What's left before the site goes live, and what comes after. Nothing on the site was made up. Anything Jenna hasn't supplied yet is left off the site until it arrives, instead of showing a placeholder.
 
-Paths in the "Goes in" column are relative to `site/`.
+The launch is deliberately lean: a finished site that brings in clients and books them through GlossGenius, plus her email on her own domain. The at-home kit and its paid video are already built into the site but switched off; `/video` shows her "coming soon" note until they're set up (section 5).
 
-## Supplied (October 2026)
+Paths are relative to `site/`.
 
+## Supplied
+
+October 2026:
 - [x] LA mobile spray tan copy: what's included, formulas and rinse times, retail aftercare products (`content/services.ts`; Home and Services pages)
 - [x] At-home kit "coming soon" copy (`content/video.ts`; `/video` and Services)
 - [x] Training and consulting copy (`app/training/page.tsx`)
 - [x] Instagram handle @spraytanbyjenna (`config/site.ts` → `socials`)
 - [x] Photos: hero, portrait, portfolio, Services and Training
 
-Her copy was lightly copyedited (punctuation, hyphenation, "pH"). No meaning was changed.
+November 2026:
+- [x] "About Jenna" bio (`app/about/page.tsx`)
+- [x] FAQ: before, during and after your spray tan, maintaining your glow, and "a few things to remember" (`content/faq.ts`; FAQ page)
+- [x] At-home kit headline "Tan at home like a pro" (`content/video.ts`; Services, FAQ and Home)
+- [x] Phone (774) 300-7147 and email jenna@spraytanbyjenna.com (`config/site.ts`; Contact page and footer)
+- [x] Training area: in-person trainings in LA and surrounding areas, from her bio (`app/training/page.tsx`)
+- [x] Stripe, Cloudflare and Resend accounts created, with Ryan invited (Stripe and Resend aren't needed until the kit launches)
 
-## 1. Please confirm
+Her copy was lightly copyedited: punctuation, hyphenation, "pH", and words her November PDF had run together. No meaning was changed. Where her November copy differs from October, the newer copy is used: rapid rinse is now 1–4 hours (was 1–5), and the FAQ says appointments take about 20–30 minutes.
+
+## 1. Launch: needed from Jenna
+
+- [ ] **GlossGenius menu for LA.** This is where every Book Now button goes.
+  - Remove "Studio Spray Tan" and "Prep And Post Spray Hydration"
+  - Set her business location to LA
+  - Confirm the Mobile Spray Tan price and time. The site shows $80 · 60 min, her current listing. If she changes them, the site is updated to match.
+  - Then Ryan runs `npm run check:booking` from `site/`, which must pass. (On 27 November 2026 it still lists the two old services.)
+- [ ] **Photo consent.** Confirm that everyone pictured (portfolio, Services and Training photos) agreed to be published.
+- [ ] **Cloudflare.** Subscribe to Workers Paid ($5 per month), which hosts the website, and give Ryan the Administrator role.
+- [ ] **Domain (Squarespace).** spraytanbyjenna.com is registered at Squarespace. Change its nameservers to the two Cloudflare names Ryan sends, or give Ryan access to do it. Keep the domain registered with auto-renew on.
+- [ ] **Email check.** Can she sign in at mail.google.com as jenna@spraytanbyjenna.com, and who bills her for it (Google or Squarespace)? The domain already sends mail to Google, but it has no SPF, DKIM or DMARC records, so her email is likely to land in spam. Then one of:
+  - **It works (Google Workspace):** in the Google Admin console, go to Apps → Google Workspace → Gmail → Authenticate email → Generate new record, and send Ryan the record (or give Ryan admin access).
+  - **It doesn't work, and she wants Gmail on her domain:** buy Google Workspace (about $7–8 per user per month) and follow Google's setup.
+  - **It doesn't work, and she wants it free:** jenna@ forwards to her personal Gmail (Cloudflare Email Routing), and she replies as jenna@ from that Gmail through Resend. One-time setup with Ryan.
+
+## 2. Launch: developer
+
+Hosting is Cloudflare Workers in Jenna's account; see "Deploying (Cloudflare Workers)" in `site/README.md`.
+
+- [ ] **Merge `la-mobile-content` into `main`** through the pull request. Merge before connecting Workers Builds: the old `main` has no Wrangler config, so a build from it fails.
+- [ ] **Workers Builds.** Import `its-bzak/spraytansite`, root directory `site`, production branch `main`, empty build command, deploy command `npm run deploy`, non-production branches `npm run upload`. Build variable `NEXT_PUBLIC_SITE_URL=https://spraytanbyjenna.com`; builds fail without it, so canonical links, social previews, the sitemap and search data can't ship pointing at `http://localhost:3000`. Smoke-test the first deploy on its `*.workers.dev` URL.
+- [ ] **Cloudflare zone.** Add spraytanbyjenna.com to Jenna's account (Free zone plan). Today Squarespace DNS has four apex A records for the Squarespace "Private Site" placeholder, a `www` CNAME to `ext-sq.squarespace.com`, MX `smtp.google.com` (priority 1) and a `google-site-verification` TXT record. Before the nameservers change, confirm the MX and TXT records were imported, since her email breaks without the MX. Delete the Squarespace A and `www` records.
+- [ ] **Email records**, for the path from section 1:
+  - Google Workspace: SPF at `@` `v=spf1 include:_spf.google.com ~all`; DKIM at `google._domainkey` (Jenna's record); DMARC at `_dmarc` `v=DMARC1; p=none; rua=mailto:jenna@spraytanbyjenna.com`
+  - Free forwarding: enable Cloudflare Email Routing (it replaces the MX records and adds its SPF) and route jenna@ to her Gmail; add the domain in Resend and copy its DKIM and `send` MX/SPF records; DMARC as above; Gmail "Send mail as" through `smtp.resend.com` (user `resend`, password a sending-only Resend API key)
+- [ ] **Cutover.** Nameservers switched at Squarespace; wait until the zone is Active. Worker Custom Domain `spraytanbyjenna.com`. `www` → apex 301 with a Redirect Rule (`www` needs a proxied placeholder record, AAAA `100::`). Always Use HTTPS on.
+- [ ] **After cutover.** MX resolves as intended. A test email to and from jenna@ passes SPF, DKIM and DMARC ("Show original" in Gmail). HTTPS works, `www` redirects, and canonical URLs, the sitemap and JSON-LD use `https://spraytanbyjenna.com`. Google's Rich Results Test reads the LocalBusiness data. A social share shows the preview card. `npm run check:booking` passes.
+- [ ] Final sweep. No linked page may show a placeholder (the e2e suite checks this). Markers that remain should only cover hidden or unconfirmed content:
+      `grep -rn "PLACEHOLDER\|NEEDS_CONFIRMATION\|MISSING\|<Placeholder\|neededLabel" site/app site/components site/config site/content`
+- [ ] After launch, Jenna can cancel the Squarespace *website* plan. Keep the domain.
+
+## 3. After launch: get found locally
+
+Local Google search mostly comes from her Google Business Profile and its reviews; the site already has the local business data, page titles and sitemap Google reads.
+
+- [ ] **Search Console** (Ryan): add the spraytanbyjenna.com domain property (the existing TXT record may already verify it) and submit `https://spraytanbyjenna.com/sitemap.xml`.
+- [ ] **Google Business Profile** (Jenna, with Ryan's help): a service-area business with the address hidden.
+  - Name exactly "Spray Tan By Jenna", and the most specific spray tan category Google offers
+  - Service areas: LA and the nearby cities she covers
+  - Phone (774) 300-7147, website https://spraytanbyjenna.com, appointment link: her GlossGenius booking page
+  - Hours and photos, then complete Google's verification
+- [ ] **Reviews.** Ask happy clients to review her on Google. They're the biggest local ranking factor.
+- [ ] **On the site, once the profile is live** (Ryan):
+  - Add the profile link to `socials` and `googleReviewsUrl` in `config/site.ts`, for "Read all reviews on Google"
+  - Add a few reviews Jenna chooses, word for word, each with the reviewer's permission and how they'd like to be credited (e.g. "Sarah M."), to `content/reviews.ts`. The Reviews section then appears on Home and About, and backs up "5-star rated across all platforms" on About.
+  - Her hours (`config/site.ts` → `hours`) and the parts of LA she covers, with any travel fee
+- [ ] Optional: Cloudflare Web Analytics (free, no cookies; a dashboard switch, no code)
+
+## 4. Nice to confirm (not blocking)
+
+The site goes live with the current values. Change any of these whenever Jenna says.
 
 | Item | Current value on the site | Goes in |
 |---|---|---|
 | Booking link | https://jennacrossley.glossgenius.com/services | `config/site.ts` → `bookingUrl` |
-| Mobile Spray Tan price and time in LA | $80 · 60 min (her current GlossGenius listing, set in Massachusetts) | GlossGenius, then `content/services.ts` |
+| Appointment length | The FAQ says about 20–30 minutes; the service card shows the 60-minute GlossGenius booking slot. OK that they differ (setup and pack-down)? | `content/faq.ts`, GlossGenius |
+| Clear formula rinse time | 1–5 hours (October copy; the new FAQ only lists regular and rapid) | `content/services.ts` → `formulas` |
+| FAQ voice | Her FAQ says "we"; the rest of the site says "I" or "Jenna". Kept as written. | `content/faq.ts` |
+| "Proudly 5-star rated across all platforms" | Published as written on About | `app/about/page.tsx` |
 | Instagram profile | https://www.instagram.com/spraytanbyjenna/ (couldn't be checked automatically) | `config/site.ts` → `socials` |
 | Prep And Post Spray Hydration ($15 add-on) | Removed: the LA package includes both sprays | `content/services.ts` |
-| About page | Shows two lines from her own LA and training copy until her bio arrives | `app/about/page.tsx` |
 
-## 2. GlossGenius updates for LA (Jenna)
-
-- [ ] Remove "Studio Spray Tan" and "Prep And Post Spray Hydration"
-- [ ] Set the LA price and duration for "Mobile Spray Tan" (or tell us its new name)
-- [ ] Update her business location in GlossGenius
-- [ ] Optional: a free "training call" service, so the 15-minute training call can be booked online
-
-Then run `npm run check:booking` from `site/`. Until her menu changes it fails, listing exactly the two removed services. That's expected.
-
-## 3. Needed from Jenna
-
-**Contact and area** (`config/site.ts`)
-- [ ] Phone number, if it should be public
-- [ ] Email address
-- [ ] Hours or availability
-- [ ] Which parts of LA she covers, and any travel fee
-- [ ] How people should request the 15-minute training call: phone, email, Instagram message or a GlossGenius booking
-
-**FAQ answers** (`content/faq.ts`). These are her policies, so they haven't been drafted:
-- [ ] How to prepare before an appointment
-- [ ] Aftercare, beyond the products she sells
-- [ ] Cancellation, late and no-show policy
-- [ ] Deposits or payment
-- [ ] Mobile appointment requirements (space, setup, etc.)
-
-**About** (`app/about/page.tsx`)
-- [ ] Jenna's bio or story
-- [ ] Any certifications, training or years of experience (only published if Jenna confirms them)
-
-**Reviews** (`content/reviews.ts`; the section appears on Home and About once there's at least one)
-- [ ] The reviews Jenna wants shown, copied word for word from Google or GlossGenius
-- [ ] Each reviewer's permission, and how they'd like to be credited (e.g. "Sarah M.")
-- [ ] Her Google reviews link, for "Read all reviews on Google" (`config/site.ts` → `googleReviewsUrl`)
-
-**Training** (`app/training/page.tsx`)
-- [ ] OK to mention that trainees receive a certificate of completion? Her training photo shows one.
-- [ ] Does she travel for on-site training, or only within LA?
-
-**At-home kit and video** (`content/video.ts`, page at `/video`). Needed before it goes on sale:
-- [ ] What's in the kit and how it's personalized
-- [ ] Price (set in Stripe, which the site reads, so it can change without a code change), shipping and refund policy
-- [ ] The video file (uploaded to Cloudflare Stream, not to the site)
-- Developer work when she's ready: checkout currently sells video access only. A physical kit needs Stripe shipping-address collection, a way to collect personalization details, and new wording for the purchase email (`lib/email.ts`).
-
-**Legal** (`app/terms/page.tsx`, `app/privacy/page.tsx`). Required before the kit goes on sale. Until then both pages are unlinked and kept out of search.
-- [ ] Terms of sale and use, including refunds. Her GlossGenius site has a Terms page that may be reusable.
-- [ ] Privacy policy covering Stripe payments, the purchase email and the access cookie. Her GlossGenius site has one that may be reusable.
-- [ ] Sales tax on the kit and video: a question for her accountant. Stripe Tax can collect it if needed.
-- When the text arrives: add Terms and Privacy back to `secondaryLinks` in `config/site.ts`, and remove `robots: { index: false }` from both pages.
-
-**Photos** (web copies in `public/`; full-size originals in `client-originals/`, which git ignores. See "Adding photos" in `site/README.md`.)
-- [ ] The tans she has done on herself, for the at-home kit page
-- [ ] Photos from her recent salon training, for the Training page
-- [ ] Confirmation that each person pictured (portfolio, Services and Training photos) agreed to be published
-- [ ] Optional: LA photos as her work there builds up
-
-**Brand**
+Also whenever she has them:
+- [ ] More FAQ answers. These are her policies, so they haven't been drafted: cancellation, late and no-show policy; deposits or payment; mobile appointment requirements (space, setup, etc.) (`content/faq.ts`)
+- [ ] How people should request the 15-minute training call. Phone and email are on the Contact page, so "Ask about training" already works; a free GlossGenius "training call" service is optional.
+- [ ] OK to mention that trainees receive a certificate of completion? Her training photo shows one. (`app/training/page.tsx`)
+- [ ] Optional: specific certifications or years of experience for About. Her bio mentions "professional training"; details are only published if she wants them.
 - [ ] Logo, SVG preferred. Until then the site uses a text wordmark and a temporary "J" favicon (`app/icon.tsx`).
 - [ ] Approve the baby pink (`#f8d7e2`) or supply the exact colour (`app/globals.css`)
+- [ ] Photos: her recent salon training (Training page), and LA work as it builds up. Web copies go in `public/`, full-size originals in `client-originals/` (git ignores it); see "Adding photos" in `site/README.md`.
 
-## 4. Launch blockers (developer)
+## 5. Later: at-home kit and paid video
 
-- [ ] **Domain.** Set `NEXT_PUBLIC_SITE_URL=https://<domain>` for Production in Vercel. Production builds on Vercel fail without it, so canonical links, social previews, the sitemap and search data can't ship pointing at `http://localhost:3000`.
-- [ ] **Vercel project.** Import the GitHub repo and set the Root Directory to `site`. It must run Node server code, not static files only, because of `/video` and the Stripe webhook.
-- [ ] Jenna's GlossGenius menu is updated for LA and `npm run check:booking` passes
-- [ ] The Instagram link opens her profile
-- [ ] Google Business Profile for LA, set up as a service-area business with the address hidden. Add it to `socials` and `googleReviewsUrl`, and make sure its name and phone match the site.
-- [ ] Analytics: needed or not?
-- [ ] Final sweep. No linked page may show a placeholder (the e2e suite checks this). Markers that remain should only cover hidden or unconfirmed content:
-      `grep -rn "PLACEHOLDER\|NEEDS_CONFIRMATION\|MISSING\|<Placeholder\|neededLabel" site/app site/components site/config site/content`
+Already built and switched off. When Jenna is ready, this is the whole list.
 
-**Paid video accounts**, needed only when the kit launches (all env vars are listed in `site/.env.example`):
-- [ ] Stripe account in Jenna's name, business verified. Create the Product and a one-time Price.
-- [ ] Stripe webhook: `https://<domain>/api/stripe/webhook`, event `checkout.session.completed`
-- [ ] Cloudflare account with Stream. Upload the video, set `requireSignedURLs: true`, create a signing key.
-- [ ] Resend account, with the sending domain verified by DNS (needs the domain)
-- [ ] Test the full purchase in Stripe test mode on the live domain before switching to live keys
+**Decisions** (these set the developer work, so they come first):
+- [ ] What goes on sale first: the video only, or the physical kit with the video? Checkout currently sells video access only. A physical kit needs Stripe shipping-address collection, shipping rates, a way to collect personalization details, and new wording for the purchase email (`lib/email.ts`).
+- [ ] Price (set in Stripe, which the site reads, so it can change without a code change)
+- [ ] Refund policy for the video and, if sold, the kit
+- [ ] The page promises "One payment, lifetime access". OK to promise? It holds only while her Cloudflare Stream subscription stays active.
+- [ ] One video or several? The site supports one.
+- [ ] The video's title. The purchase email reuses the kit's title today, so it reads "Watch At-home spray tan kit".
+- [ ] How the charge should appear on card statements (up to 22 characters, e.g. SPRAYTANBYJENNA)
+
+**Content:**
+- [ ] The final edited video file: MP4 or MOV, 1080p or better, sent as a Google Drive, Dropbox or WeTransfer link. It's uploaded to Cloudflare Stream, not to the site.
+- [ ] OK to use auto-generated captions, which she proofreads? The site meets WCAG 2.1 AA, which requires captions on prerecorded video.
+- [ ] If the kit is sold: what's in it, how it's personalized, and shipping cost and regions
+- [ ] Approve the purchase email wording (`lib/email.ts`)
+- [ ] The tans she has done on herself, for the kit page
+
+**Legal** (`app/terms/page.tsx`, `app/privacy/page.tsx`). Required before anything goes on sale: Stripe looks for them when verifying her account, California law (CalOPPA) requires a posted privacy policy once the site collects emails or payments, and the checkout links to the Terms page. Until then both pages are unlinked, kept out of search and out of the sitemap.
+- [ ] Terms of sale and use, including refunds. Her GlossGenius site has a Terms page that may be reusable.
+- [ ] Privacy policy covering Stripe payments, the purchase email and the access cookie. Her GlossGenius site has one that may be reusable.
+- [ ] Sales tax on the kit and video: a question for her accountant. Stripe Tax can collect it if needed. Selling a physical kit in California likely needs a seller's permit; she may already have one for her retail aftercare sales.
+- When the text arrives: add Terms and Privacy back to `secondaryLinks` in `config/site.ts`, and remove `robots: { index: false }` from both pages.
+
+**Accounts** (Jenna; she never needs to send her SSN, bank details or API keys):
+- [ ] **Stripe:** complete business verification (legal name, sole proprietor or LLC, SSN or EIN, date of birth, address, payout bank account). Add public details (support email and phone, statement descriptor) and branding (logo, colour). Activate once the legal pages are live: Stripe checks the site for terms, a refund policy, a privacy policy, contact details and a clear product and price.
+- [ ] **Cloudflare Stream:** subscribe ($5 per 1,000 minutes stored, prepaid, plus $1 per 1,000 minutes watched)
+
+**Developer setup** (all env vars are listed in `site/.env.example`):
+- [ ] Terms and Privacy are live
+- [ ] Stripe: create the Product and a one-time Price (`STRIPE_VIDEO_PRICE_ID`). Use a restricted key (Checkout Sessions write; Prices, PaymentIntents and Charges read) instead of the full secret key.
+- [ ] Stripe webhook: `https://spraytanbyjenna.com/api/stripe/webhook`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`
+- [ ] Cloudflare Stream: upload the video, set `requireSignedURLs: true` and `allowedOrigins` to `spraytanbyjenna.com`, generate captions, create a signing key
+- [ ] Resend: verify the domain by DNS (DKIM and `send` MX/SPF records), create a sending-only API key and set `EMAIL_FROM`
+- [ ] Code: a reply-to on the purchase email (`lib/email.ts`, from `siteConfig.email`); a separate video title for the email (`content/video.ts`); handle `checkout.session.async_payment_succeeded` in the webhook, so delayed payment methods such as ACH still send the email. If the kit is sold, the checkout changes listed under Decisions.
+- [ ] Cloudflare WAF rate-limiting rule on POST requests to `/video`, so "Email my link" can't be used to spam a buyer
+- [ ] Set the paid video variables as runtime secrets on the Worker and redeploy (variable changes only apply to new deployments)
+- [ ] Test locally on the Workers runtime first: `npm run preview` with secrets in `.dev.vars`, and `stripe listen --forward-to localhost:8787/api/stripe/webhook`
+- [ ] Test the full purchase in Stripe test mode on the live domain before switching to live keys. Then make one real purchase, refund it, and check that access is removed.
