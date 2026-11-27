@@ -11,7 +11,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 export const metadata: Metadata = buildMetadata({
   title: "About Jenna",
   description:
-    "Meet Jenna, the spray tan artist behind Spray Tan By Jenna, now offering mobile spray tans in Los Angeles plus spray tan training and consulting.",
+    "Meet Jenna, a Los Angeles spray tan artist offering custom mobile spray tans for brides, special events, pageants and photoshoots, plus in-person spray tan training.",
   path: "/about",
 });
 
@@ -21,24 +21,40 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About"
         title="Meet Jenna"
-        lead="Mobile spray tans in Los Angeles, plus hands-on spray tan training and consulting."
+        lead="I'm a Los Angeles-based spray tan artist serving LA and surrounding areas, specializing in customized, flawless spray tans that leave you feeling confident, radiant, and beautifully bronzed."
       />
 
       <Section labelledBy="story-heading">
         <div className="grid items-start gap-12 lg:grid-cols-2">
           <div>
-            {/* Interim: two lines from Jenna's own LA and training copy.
-                MISSING: her bio, which replaces this (CONTENT-CHECKLIST.md). */}
-            <SectionHeading id="story-heading" title="Now in Los Angeles" />
+            {/* Jenna's own bio (November 2026), lightly copyedited. Its first
+                paragraph is the page lead above. */}
+            <SectionHeading id="story-heading" title="About Jenna" />
             <div className="mt-6 space-y-4 text-lg leading-relaxed">
               <p>
-                From the East Coast to the West Coast, I am now offering mobile
-                spray tans in the LA area.
+                With professional training and hands-on experience, I take
+                pride in delivering exceptional results tailored to each
+                client&apos;s unique skin tone, preferences, and desired look.
+                From bridal tans and special events to professional
+                cheerleaders, pageants, photoshoots, and everyday glow-ups, I
+                bring attention to detail and a personalized approach to every
+                appointment.
               </p>
               <p>
-                I&apos;ve worked with both high-volume established salons and
-                individuals to teach them how to spray tan and how to be
-                successful long term.
+                Proudly 5-star rated across all platforms, my goal is to provide
+                not only beautiful, natural-looking results but an elevated
+                experience from start to finish.
+              </p>
+              <p>
+                In addition to offering professional spray tanning services,
+                I&apos;m excited to offer in-person spray tan trainings in Los
+                Angeles and surrounding areas for aspiring and established
+                artists looking to learn, grow, and elevate their skills in the
+                industry.
+              </p>
+              <p>
+                Whether you&apos;re booking your next glow or ready to start your
+                own spray tan journey, I&apos;d love to be part of it!
               </p>
             </div>
             <div className="mt-8 flex flex-wrap gap-3">

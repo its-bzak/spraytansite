@@ -1,4 +1,4 @@
-import { siteConfig } from "@/config/site";
+import { phoneE164, siteConfig } from "@/config/site";
 
 /**
  * LocalBusiness structured data. Only fields the client has supplied are
@@ -12,6 +12,10 @@ export function localBusinessSchema() {
     "@type": "HealthAndBeautyBusiness",
     name: siteConfig.name,
     url: siteConfig.url,
+    image: new URL(
+      "/professional-airbrush-tanning-technician-jenna-crossley.jpeg",
+      siteConfig.url,
+    ).toString(),
     description: siteConfig.description,
     address: {
       "@type": "PostalAddress",
@@ -20,7 +24,7 @@ export function localBusinessSchema() {
       addressCountry: serviceArea.country,
     },
     areaServed: { "@type": "City", name: serviceArea.city },
-    ...(phone && { telephone: phone }),
+    ...(phone && { telephone: phoneE164(phone) }),
     ...(email && { email }),
     ...(socials.length > 0 && { sameAs: socials.map((s) => s.href) }),
   };

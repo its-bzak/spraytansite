@@ -125,7 +125,7 @@ export default function ServicesPage() {
         <SectionHeading
           id="kit-heading"
           eyebrow="Coming soon"
-          title={videoContent.title}
+          title={videoContent.tagline}
           description={videoContent.description}
         />
         <KitComingSoon className="mt-6" />

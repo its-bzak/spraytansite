@@ -36,6 +36,8 @@ export const services: Service[] = [
 ];
 
 // The lists below are Jenna's own copy (October 2026), lightly copyedited.
+// Rapid rinse is 1–4 hours per her November 2026 FAQ, which replaced the
+// October "1–5 hours". NEEDS_CONFIRMATION: Clear is still 1–5 hours.
 
 /** What every mobile spray tan includes. */
 export const included = [
@@ -51,7 +53,7 @@ export const included = [
 /** Formulas offered at the consultation, with how long to wait before rinsing. */
 export const formulas = [
   { name: "Classic overnight", rinseTime: "8–12 hours" },
-  { name: "Rapid rinse", rinseTime: "1–5 hours" },
+  { name: "Rapid rinse", rinseTime: "1–4 hours" },
   { name: "Clear", rinseTime: "1–5 hours" },
 ];
 

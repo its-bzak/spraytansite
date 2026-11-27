@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { videoContent } from "@/content/video";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -12,12 +13,12 @@ const cards = [
   {
     href: "/video",
     title: "At-home kit",
-    text: "Coming soon: a personalized kit with a video tutorial on how to spray tan yourself.",
+    text: `${videoContent.tagline}. Coming soon: a personalized kit with a video tutorial on how to spray tan yourself.`,
   },
   {
     href: "/faq",
     title: "FAQ",
-    text: "Answers about appointments, rinse times and aftercare products.",
+    text: "How to prepare, what to expect, rinse times and how to make your tan last.",
   },
 ] as const;
 

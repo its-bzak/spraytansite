@@ -39,7 +39,7 @@ export const siteConfig: SiteConfig = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000", // NEEDS_CONFIRMATION: domain
   bookingUrl: "https://jennacrossley.glossgenius.com/services", // NEEDS_CONFIRMATION: approved booking URL
   serviceArea: { city: "Los Angeles", region: "CA", country: "US" },
-  phone: "(774)-300-7147",
+  phone: "(774) 300-7147",
   email: "jenna@spraytanbyjenna.com",
   hours: null, // MISSING
   socials: [
@@ -73,6 +73,19 @@ export const navLinks = [
 export const secondaryLinks = [
   { label: "At-home kit", href: "/video" },
 ] as const;
+
+/** A US display number in E.164 form: "(774) 300-7147" → "+17743007147". */
+export function phoneE164(phone: string) {
+  const digits = phone.replace(/\D/g, "");
+  return digits.length === 11 && digits.startsWith("1")
+    ? `+${digits}`
+    : `+1${digits}`;
+}
+
+/** `tel:` href for a display number, so phones dial it reliably. */
+export function telHref(phone: string) {
+  return `tel:${phoneE164(phone)}`;
+}
 
 /** Booking link that opens GlossGenius with one service already selected. */
 export function serviceBookingUrl(token: string) {

@@ -9,6 +9,8 @@
  */
 export const videoContent = {
   title: "At-home spray tan kit",
+  /** Jenna's headline for the kit's coming-soon teasers (Services, FAQ). */
+  tagline: "Tan at home like a pro",
   description:
     "A personalized at-home spray tan kit with an in-depth video tutorial on how to spray tan yourself.",
   comingSoon:

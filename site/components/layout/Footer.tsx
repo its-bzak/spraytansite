@@ -4,6 +4,7 @@ import {
   secondaryLinks,
   serviceAreaLabel,
   siteConfig,
+  telHref,
 } from "@/config/site";
 import { BookNowButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -55,7 +56,7 @@ export function Footer() {
               <p>Serving {serviceAreaLabel}</p>
               {phone && (
                 <p>
-                  <a href={`tel:${phone}`} className="hover:text-paper">
+                  <a href={telHref(phone)} className="hover:text-paper">
                     {phone}
                   </a>
                 </p>

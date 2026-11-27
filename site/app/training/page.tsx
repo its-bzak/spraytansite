@@ -10,7 +10,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 export const metadata: Metadata = buildMetadata({
   title: "Spray Tan Training and Consulting",
   description:
-    "Hands-on spray tan training and consulting with Jenna: a curated starter kit, training with live models, product and marketing guides, and ongoing support.",
+    "In-person spray tan training and consulting with Jenna in Los Angeles and surrounding areas: a curated starter kit, training with live models, product and marketing guides, and ongoing support.",
   path: "/training",
 });
 
@@ -81,6 +81,12 @@ export default function TrainingPage() {
             I&apos;ve worked with both high-volume established salons and
             individuals to teach them how to spray tan and how to be successful
             long term.
+          </p>
+          {/* From Jenna's About copy (November 2026). */}
+          <p>
+            I&apos;m excited to offer in-person spray tan trainings in Los
+            Angeles and surrounding areas for aspiring and established artists
+            looking to learn, grow, and elevate their skills in the industry.
           </p>
         </div>
       </Section>

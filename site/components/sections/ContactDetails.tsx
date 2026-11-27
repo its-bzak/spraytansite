@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { serviceAreaLabel, siteConfig } from "@/config/site";
+import { serviceAreaLabel, siteConfig, telHref } from "@/config/site";
 import { SocialLinks } from "./SocialLinks";
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -22,7 +22,7 @@ export function ContactDetails() {
       </Row>
       {phone && (
         <Row label="Phone">
-          <a href={`tel:${phone}`} className="underline underline-offset-4">
+          <a href={telHref(phone)} className="underline underline-offset-4">
             {phone}
           </a>
         </Row>
