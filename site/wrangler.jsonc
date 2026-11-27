@@ -1,0 +1,30 @@
+// Cloudflare Workers config for the site, built with @opennextjs/cloudflare.
+// See README.md → "Deploying (Cloudflare Workers)".
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "spraytanbyjenna",
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2026-11-20",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		{
+			// Must match "name" above. See https://opennext.js.org/cloudflare/caching
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "spraytanbyjenna"
+		}
+	],
+	// No R2/KV cache: every page except /video is prerendered and nothing
+	// revalidates, so open-next.config.ts serves the build's own static cache.
+	"images": {
+		// next/image optimization through Cloudflare Images.
+		// See https://opennext.js.org/cloudflare/howtos/image
+		"binding": "IMAGES"
+	},
+	"observability": {
+		"enabled": true
+	}
+}

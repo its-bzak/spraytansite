@@ -8,16 +8,22 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const PHOTO_WIDTH = 480;
-// Hero photo is 2:3; at 480px wide it is 720px tall, so the 630px frame
-// crops the bottom and keeps her face in view.
-const photoData = await readFile(
-  join(process.cwd(), "public/professional-airbrush-tanning-technician-jenna-crossley.jpeg"),
-  "base64",
-);
-const photoSrc = `data:image/jpeg;base64,${photoData}`;
 
-/** Brand card: name and tagline beside the hero photo. */
-export default function OpenGraphImage() {
+/**
+ * Brand card: name and tagline beside the hero photo. Prerendered at build
+ * time, so the file read below runs during the build only: on Cloudflare
+ * Workers there is no filesystem. Keep it inside this function, not at module
+ * level, where it would also run whenever the worker loads the module.
+ */
+export default async function OpenGraphImage() {
+  // Hero photo is 2:3; at 480px wide it is 720px tall, so the 630px frame
+  // crops the bottom and keeps her face in view.
+  const photoData = await readFile(
+    join(process.cwd(), "public/professional-airbrush-tanning-technician-jenna-crossley.jpeg"),
+    "base64",
+  );
+  const photoSrc = `data:image/jpeg;base64,${photoData}`;
+
   return new ImageResponse(
     (
       <div
