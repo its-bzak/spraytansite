@@ -6,12 +6,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "lint": "eslint",
     "test:e2e": "playwright test",
     "check:booking": "node --no-warnings scripts/check-glossgenius.mjs"
   },
   "dependencies": {
-    "next": "16.3.6",
+    "@opennextjs/cloudflare": "^1.20.19",
+    "next": "16.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "stripe": "^22.6.2"
@@ -24,8 +28,9 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.3.6",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.169.0"
   }
 }

@@ -9,7 +9,12 @@ const PRODUCT_TAG = "video";
 let client: Stripe | null = null;
 
 function stripe(config: VideoConfig) {
-  client ??= new Stripe(config.stripeSecretKey);
+  // The fetch-based HTTP client works on Node and on Cloudflare Workers. The
+  // default Node client pools sockets in an https.Agent, and Workers can't
+  // reuse I/O across requests: the request hangs and the runtime cancels it.
+  client ??= new Stripe(config.stripeSecretKey, {
+    httpClient: Stripe.createFetchHttpClient(),
+  });
   return client;
 }
 
