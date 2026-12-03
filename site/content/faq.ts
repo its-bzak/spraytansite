@@ -24,6 +24,7 @@ export type FaqGroup = {
 };
 
 const [mobile] = services;
+const addOns = services.filter(({ kind }) => kind === "add-on");
 
 export const faqIntro =
   "Whether you're getting your first spray tan or you're a regular, here are some commonly asked questions to help you get the best results and maintain a beautiful, natural-looking glow!";
@@ -182,11 +183,13 @@ export const faqGroups: FaqGroup[] = [
       {
         question: "What's included in a mobile spray tan?",
         answer:
-          "An in-depth consultation to choose your custom formula, pH-balancing prep spray and hydrating setting spray, full-body application, a fragrance and a skin-boosting additive of your choice, finishing powder and all disposables. The Services page has the full list.",
+          "An in-depth consultation to choose your custom formula, a skin-prepping and hydrating spray, full-body application, a fragrance and a skin-boosting additive of your choice, finishing powder, a full-size professional tan care product and all disposables. The Services page has the full list.",
       },
       {
         question: "How much does a spray tan cost?",
-        answer: `The ${mobile.name} is listed at ${mobile.price}. See the Services page for everything that's included.`,
+        answer: `The ${mobile.name} is listed at ${mobile.price}.${addOns
+          .map(({ name, price }) => ` The ${name} add-on is ${price}.`)
+          .join("")} See the Services page for everything that's included.`,
       },
       {
         question: "How do I book?",

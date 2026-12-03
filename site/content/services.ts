@@ -1,9 +1,8 @@
 /**
  * Must match Jenna's GlossGenius menu: `npm run check:booking` compares the
  * names, prices, durations and booking tokens below with her live listing.
- *
- * NEEDS_CONFIRMATION: the price and duration are her current GlossGenius
- * listing. She is setting LA prices; update them when her menu changes.
+ * Matched to her menu as of December 2026; descriptions are her GlossGenius
+ * wording.
  */
 export type Service = {
   id: string;
@@ -24,29 +23,46 @@ export type Service = {
 
 export const services: Service[] = [
   {
-    id: "mobile-spray-tan",
-    name: "Mobile Spray Tan",
-    price: "$80",
+    id: "la-mobile-tan",
+    name: "LA Mobile Tan",
+    price: "$225",
     duration: "60 min",
     kind: "mobile",
     description:
-      "A full-body spray tan with your custom formula. Jenna comes to you in the Los Angeles area.",
-    bookingToken: "1000f-dcbc1b41-09d8-4caa-9d41-2f0b8372842f",
+      "Experience a personalized, luxury spray tan in the comfort of your own home with convenient mobile service throughout the Los Angeles area.",
+    bookingToken: "1000f-36af7add-3c2e-450a-afe5-a44c8c73de73",
+  },
+  {
+    id: "prep-post-spray-hydration",
+    name: "Prep And Post Spray Hydration",
+    price: "$15",
+    duration: "5 min",
+    kind: "add-on",
+    description:
+      "Elevate your tan with a luxurious combination of both prep and post spray application. Highly recommended for bridal tans, vacation tans, or anyone with dry skin for extra prep and moisture.",
+    // No bookingToken: it's added to a tan, so Book Now opens the full
+    // service list. `npm run check:booking` matches it by name. Its
+    // GlossGenius token, for reference, is
+    // 1000f-63f32dbd-b356-420c-a31b-b124dd378e9a.
   },
 ];
 
 // The lists below are Jenna's own copy (October 2026), lightly copyedited.
 // Rapid rinse is 1–4 hours per her November 2026 FAQ, which replaced the
 // October "1–5 hours". NEEDS_CONFIRMATION: Clear is still 1–5 hours.
+// December 2026: the spray and tan care product lines follow her LA Mobile
+// Tan description on GlossGenius (one prepping and hydrating spray included;
+// the separate prep and post sprays are the add-on above).
 
 /** What every mobile spray tan includes. */
 export const included = [
   "In-depth consultation to choose your custom formula",
-  "pH-balancing prep spray and hydrating setting spray",
+  "A skin-prepping and hydrating spray",
   "Full-body spray application with blending and drying techniques",
   "Fragrance additive of your choice: vanilla, pineapple or coconut",
   "A skin-boosting additive: choose from an anti-aging or skin-nourishing concentrate",
   "Finishing powder to eliminate post-spray stickiness",
+  "A full-size professional tan care product to help maintain, nourish, and extend the life of your glow",
   "All disposables: hair nets, foot pads and disposable underwear",
 ];
 
