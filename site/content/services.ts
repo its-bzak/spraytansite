@@ -32,27 +32,13 @@ export const services: Service[] = [
       "Experience a personalized, luxury spray tan in the comfort of your own home with convenient mobile service throughout the Los Angeles area.",
     bookingToken: "1000f-36af7add-3c2e-450a-afe5-a44c8c73de73",
   },
-  {
-    id: "prep-post-spray-hydration",
-    name: "Prep And Post Spray Hydration",
-    price: "$15",
-    duration: "5 min",
-    kind: "add-on",
-    description:
-      "Elevate your tan with a luxurious combination of both prep and post spray application. Highly recommended for bridal tans, vacation tans, or anyone with dry skin for extra prep and moisture.",
-    // No bookingToken: it's added to a tan, so Book Now opens the full
-    // service list. `npm run check:booking` matches it by name. Its
-    // GlossGenius token, for reference, is
-    // 1000f-63f32dbd-b356-420c-a31b-b124dd378e9a.
-  },
 ];
 
 // The lists below are Jenna's own copy (October 2026), lightly copyedited.
 // Rapid rinse is 1–4 hours per her November 2026 FAQ, which replaced the
 // October "1–5 hours". NEEDS_CONFIRMATION: Clear is still 1–5 hours.
 // December 2026: the spray and tan care product lines follow her LA Mobile
-// Tan description on GlossGenius (one prepping and hydrating spray included;
-// the separate prep and post sprays are the add-on above).
+// Tan description on GlossGenius.
 
 /** What every mobile spray tan includes. */
 export const included = [

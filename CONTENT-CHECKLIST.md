@@ -27,25 +27,28 @@ Her copy was lightly copyedited: punctuation, hyphenation, "pH", and words her N
 
 ## 1. Launch: needed from Jenna
 
-- [x] **GlossGenius menu** (December 2026): "LA Mobile Tan" ($225 · 60 min) and the "Prep And Post Spray Hydration" add-on ($15 · 5 min). The site matches it (`content/services.ts`), including her new description, and `npm run check:booking` passes. Her business location stays in MA until she moves (section 3).
+- [x] **GlossGenius menu** (checked 19 December 2026): one service, "LA Mobile Tan" ($225 · 60 min). She has removed the "Prep And Post Spray Hydration" add-on, so the site no longer lists it (`content/services.ts`). Her business location stays in MA until she moves (section 3).
 - [x] **Photo consent.** Everyone pictured agreed to be published.
 - [x] **Cloudflare Workers Paid** subscription ($5 per month), which hosts the website.
-- [ ] **Cloudflare access for Ryan.** dash.cloudflare.com → Manage Account → Members → Ryan → Edit → role **Administrator** → Save. If Ryan shows as pending, he accepts the invite email first. Ryan doesn't need billing access.
-- [ ] **Turn off DNSSEC (Squarespace).** In the domain's DNS settings at Squarespace, turn DNSSEC off. It must be off, and Ryan must confirm the change has cleared (up to about 24 hours), *before* the nameservers change. Otherwise the website and her email stop working for most people.
-- [ ] **Nameservers (Squarespace).** Once Ryan confirms: replace Squarespace's nameservers with the two Cloudflare names Ryan sends, or give Ryan access to do it. Keep the domain registered with auto-renew on.
-- [ ] **Email signing key (Google Admin).** Her Google Workspace mailbox, jenna@spraytanbyjenna.com, works, but the domain has no SPF, DKIM or DMARC records, so her email is likely to land in spam. At admin.google.com: Apps → Google Workspace → Gmail → Authenticate email → Generate new record (2048-bit, prefix `google`), and send Ryan the record (or give Ryan admin access). After the nameserver switch, click "Start authentication" on the same page.
+- [x] **Cloudflare access for Ryan** (Super Administrator).
+- [x] **DNSSEC turned off** at Squarespace (3 December 2026).
+- [x] **Nameservers** switched to Cloudflare at Squarespace (9 December 2026). Keep the domain registered there with auto-renew on.
+- [ ] **Email signing key, DKIM (Google Admin).** Doesn't block launch. SPF and DMARC are live, but there's no DKIM record yet, and it helps keep her email out of spam. At admin.google.com: Apps → Google Workspace → Gmail → Authenticate email → Generate new record (2048-bit, prefix `google`), and send Ryan the record (or give Ryan admin access). Once Ryan has added it in Cloudflare, click "Start authentication" on the same page.
 
 ## 2. Launch: developer
 
 Hosting is Cloudflare Workers in Jenna's account; see "Deploying (Cloudflare Workers)" in `site/README.md`.
 
-- [ ] **Merge `la-mobile-content` into `main`** through the pull request. Merge before connecting Workers Builds: the old `main` has no Wrangler config, so a build from it fails.
-- [ ] **Workers Builds.** Import `its-bzak/spraytansite`, project name `spraytanbyjenna` (must match `wrangler.jsonc`), root directory `site`, production branch `main`, empty build command, deploy command `npm run deploy`, non-production branches `npm run upload`. Build variable `NEXT_PUBLIC_SITE_URL=https://spraytanbyjenna.com`; builds fail without it, so canonical links, social previews, the sitemap and search data can't ship pointing at `http://localhost:3000`. Smoke-test the first deploy on its `*.workers.dev` URL.
-- [ ] **Cloudflare zone.** Add spraytanbyjenna.com to Jenna's account (Free zone plan). Today Squarespace DNS has four apex A records for the Squarespace "Private Site" placeholder, a `www` CNAME to `ext-sq.squarespace.com`, MX `smtp.google.com` (priority 1) and a `google-site-verification` TXT record. Before the nameservers change, compare against Squarespace's DNS page and confirm the MX, TXT and any other Google Workspace records were imported, since her email breaks without the MX. Delete the Squarespace A records, the `www` CNAME and any `_domainconnect` record.
-- [ ] **Email records** (Google Workspace): SPF at `@` `v=spf1 include:_spf.google.com ~all`; DKIM at `google._domainkey` (Jenna's record); DMARC at `_dmarc` `v=DMARC1; p=none; rua=mailto:jenna@spraytanbyjenna.com`
-- [ ] **DNSSEC cleared.** After Jenna turns DNSSEC off, `Resolve-DnsName spraytanbyjenna.com -Type DS` returns no DS record (on 3 December 2026 it still has one, key tag 25174). Only then do the nameservers change.
-- [ ] **Cutover.** Nameservers switched at Squarespace; wait until the zone is Active. Worker Custom Domain `spraytanbyjenna.com`. `www` → apex 301 with a Redirect Rule (`www` needs a proxied placeholder record, AAAA `100::`). Always Use HTTPS on.
-- [ ] **After cutover.** MX resolves as intended. A test email to and from jenna@ passes SPF, DKIM and DMARC ("Show original" in Gmail). HTTPS works, `www` redirects, and canonical URLs, the sitemap and JSON-LD use `https://spraytanbyjenna.com`. Google's Rich Results Test reads the LocalBusiness data. A social share shows the preview card. `npm run check:booking` passes.
+- [x] **Merged `la-mobile-content` into `main`** (PR #2).
+- [x] **Workers Builds.** Every push to `main` deploys. Settings, for reference: `its-bzak/spraytansite`, project name `spraytanbyjenna` (must match `wrangler.jsonc`), root directory `site`, production branch `main`, empty build command, deploy command `npm run deploy`, non-production branches `npm run upload`. Build variable `NEXT_PUBLIC_SITE_URL=https://spraytanbyjenna.com`; builds fail without it, so canonical links, social previews, the sitemap and search data can't ship pointing at `http://localhost:3000`. The first deploy passed the e2e suite at `spraytanbyjenna.jenna-b59.workers.dev`.
+- [x] **Cloudflare zone.** spraytanbyjenna.com is on Jenna's account (Free zone plan) with her MX `smtp.google.com` and `google-site-verification` records. The old Squarespace records are gone.
+- [x] **SPF and DMARC records** (Google Workspace): SPF at `@` `v=spf1 include:_spf.google.com ~all`; DMARC at `_dmarc` `v=DMARC1; p=none; rua=mailto:jenna@spraytanbyjenna.com`
+- [ ] **DKIM record**: TXT at `google._domainkey`, with the value Jenna generates (section 1)
+- [ ] **Connect the domain** (on 19 December 2026 it doesn't load yet):
+  - Worker → Settings → Domains & Routes → Add → Custom domain `spraytanbyjenna.com`
+  - Redirect Rule: `www.spraytanbyjenna.com` → `https://spraytanbyjenna.com` (301, keeping the path and query). The proxied `www` record already exists; until the rule does, `www` shows a 522 error.
+  - SSL/TLS → Edge Certificates → Always Use HTTPS on
+- [ ] **After connecting the domain.** HTTPS works, `www` redirects, and the e2e suite passes with `E2E_BASE_URL=https://spraytanbyjenna.com`. A test email to and from jenna@ passes SPF and DMARC ("Show original" in Gmail), and DKIM once it's set up. Google's Rich Results Test reads the LocalBusiness data. A social share shows the preview card. `npm run check:booking` passes.
 - [ ] Final sweep. No linked page may show a placeholder (the e2e suite checks this). Markers that remain should only cover hidden or unconfirmed content:
       `grep -rn "PLACEHOLDER\|NEEDS_CONFIRMATION\|MISSING\|<Placeholder\|neededLabel" site/app site/components site/config site/content`
 - [ ] After launch, Jenna can cancel the Squarespace *website* plan. Keep the domain.
@@ -77,7 +80,6 @@ The site goes live with the current values. Change any of these whenever Jenna s
 |---|---|---|
 | Booking link | https://jennacrossley.glossgenius.com/services | `config/site.ts` → `bookingUrl` |
 | Appointment length | The FAQ says about 20–30 minutes; the LA Mobile Tan card shows the 60-minute GlossGenius booking slot. OK that they differ (setup and pack-down)? | `content/faq.ts`, GlossGenius |
-| Sprays included vs the add-on | Following her LA Mobile Tan description, every appointment includes "a skin-prepping and hydrating spray", and the $15 add-on adds both the pH prep spray and the setting spray. Her October copy listed both sprays as included. Is that the right split? | `content/services.ts` → `included`, GlossGenius |
 | Tan care product | "A full-size professional tan care product" is now listed as included, from her LA Mobile Tan description | `content/services.ts` → `included` |
 | Clear formula rinse time | 1–5 hours (October copy; the new FAQ only lists regular and rapid) | `content/services.ts` → `formulas` |
 | FAQ voice | Her FAQ says "we"; the rest of the site says "I" or "Jenna". Kept as written. | `content/faq.ts` |
